@@ -41,7 +41,7 @@ Penulis: **Galang Saputra**
 ```
 blog/
 ├── app/
-│   ├── about/          # Halaman tentang
+│   ├── about/          # Halaman profil
 │   ├── api/
 │   │   └── revalidate/ # On-demand ISR webhook
 │   ├── blog/
@@ -135,7 +135,7 @@ Setup di Contentful:
 | Route | Halaman |
 |---|---|
 | `/` | Beranda |
-| `/about` | Tentang |
+| `/about` | Profil |
 | `/blog` | Indeks blog (kategori cards) |
 | `/blog/komunikasi` | Artikel komunikasi |
 | `/blog/teknologi` | Artikel teknologi |
