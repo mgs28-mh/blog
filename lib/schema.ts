@@ -1,4 +1,6 @@
 import { Article } from "./api";
+import { getCategoryLabel } from "./categories";
+import { getModifiedDate, getShareImageUrl, SHARE_IMAGE_SIZE } from "./utils";
 
 interface SchemaConfig {
   baseUrl: string;
@@ -114,7 +116,7 @@ export function generateBlogSchema(
       headline: article.title,
       url: `${finalConfig.baseUrl}/blog/${article.slug}`,
       datePublished: article.date,
-      dateModified: article.sys.createdAt || article.date,
+      dateModified: getModifiedDate(article)?.toISOString(),
       author: {
         "@type": "Person",
         "@id": `${finalConfig.baseUrl}/about#person`,
@@ -149,7 +151,7 @@ export function generateArticleSchema(
     description: article.excerpt,
     url: articleUrl,
     datePublished: article.date,
-    dateModified: article.sys.createdAt || article.date,
+    dateModified: getModifiedDate(article)?.toISOString(),
     author: {
       "@type": "Person",
       "@id": `${finalConfig.baseUrl}/about#person`,
@@ -164,12 +166,11 @@ export function generateArticleSchema(
     image: article.image?.url
       ? {
           "@type": "ImageObject",
-          url: article.image.url,
-          width: 1200,
-          height: 630,
+          url: getShareImageUrl(article.image.url),
+          ...SHARE_IMAGE_SIZE,
         }
       : undefined,
-    articleSection: article.category || "Blog",
+    articleSection: getCategoryLabel(article.category) ?? "Blog",
     inLanguage: "id-ID",
     isPartOf: {
       "@type": "WebSite",
@@ -239,7 +240,6 @@ export function generatePersonSchema(config: Partial<SchemaConfig> = {}) {
     "@id": `${finalConfig.baseUrl}/about#person`,
     name: finalConfig.author.name,
     url: finalConfig.author.url,
-    image: `${finalConfig.baseUrl}/about-me.jpg`,
     jobTitle: "Penulis dan Pengembang",
     description:
       "Penulis dan pengembang yang berbagi wawasan seputar komunikasi dan teknologi di Kata Komunika.",

@@ -1,3 +1,4 @@
+import { getCategorySlugs } from "@/lib/categories";
 export interface ContentfulSys {
   id: string;
 }
@@ -20,17 +21,18 @@ export interface ContentfulRichText {
 export interface Article {
   sys: {
     id: string;
-    createdAt?: string;
+    /** Kapan entri terakhir diterbitkan di Contentful, termasuk saat diperbarui. */
+    publishedAt?: string;
   };
   author: string;
   title: string;
   slug: string;
   excerpt: string;
   details: ContentfulRichText;
-  date: string;
+  date: string | null;
   image?: {
     url: string;
-  };
+  } | null;
   featured: boolean;
   category?: string;
 }
@@ -63,11 +65,15 @@ export interface GraphQLResponse {
   };
 }
 
+/** Batas item per query di Contentful. */
+export const MAX_ITEMS = 1000;
+
 // Set a variable that contains all the fields needed for articles when a fetch for
 // content is performed
 const ARTICLE_GRAPHQL_FIELDS = `
     sys {
       id
+      publishedAt
     }
     title
     slug
@@ -97,6 +103,7 @@ const ARTICLE_GRAPHQL_FIELDS = `
 const ARTICLE_GRAPHQL_HOMEPAGE = `
     sys {
       id
+      publishedAt
     }
     title
     slug
@@ -111,7 +118,8 @@ const ARTICLE_GRAPHQL_HOMEPAGE = `
 
 async function fetchGraphQL(
   query: string,
-  preview = false
+  preview = false,
+  variables: Record<string, unknown> = {}
 ): Promise<GraphQLResponse> {
   return fetch(
     `https://graphql.contentful.com/content/v1/spaces/${process.env.CONTENTFUL_SPACE_ID}`,
@@ -127,7 +135,7 @@ async function fetchGraphQL(
             : process.env.CONTENTFUL_ACCESS_TOKEN
         }`,
       },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, variables }),
       // Associate all fetches for articles with an "articles" cache tag so content can
       // be revalidated or updated from Contentful on publish
       next: { tags: ["articles"] },
@@ -137,10 +145,6 @@ async function fetchGraphQL(
 
 function extractArticleEntries(fetchResponse: GraphQLResponse): Article[] {
   return fetchResponse?.data?.artikelPostCollection?.items || [];
-}
-
-function extractArticleCollection(fetchResponse: GraphQLResponse): ArticleCollection {
-  return fetchResponse?.data?.artikelPostCollection || { items: [] };
 }
 
 export async function getAllArticles(
@@ -192,8 +196,8 @@ export async function getArticle(
   isDraftMode = false
 ): Promise<Article | undefined> {
   const query = `
-    query {
-      artikelPostCollection(where:{slug: "${slug}"}, limit: 1, preview: ${
+    query ($slug: String!) {
+      artikelPostCollection(where:{slug: $slug}, limit: 1, preview: ${
         isDraftMode ? "true" : "false"
       }) {
         items {
@@ -202,12 +206,12 @@ export async function getArticle(
       }
     }`;
 
-  const response = await fetchGraphQL(query, isDraftMode);
+  const response = await fetchGraphQL(query, isDraftMode, { slug });
   return extractArticleEntries(response)[0];
 }
 
 export async function getAllArticleSitemap(
-  limit = 100,
+  limit = MAX_ITEMS,
   isDraftMode = false
 ): Promise<Article[]> {
   try {
@@ -221,6 +225,7 @@ export async function getAllArticleSitemap(
         items {
           sys {
             id
+            publishedAt
           }
           slug
           date
@@ -238,7 +243,7 @@ export async function getAllArticleSitemap(
     const items = response?.data?.artikelPostCollection?.items || [];
 
     return items.map(item => ({
-      sys: { id: item.sys?.id || '' },
+      sys: { id: item.sys?.id || '', publishedAt: item.sys?.publishedAt },
       slug: item.slug || '',
       date: item.date || new Date().toISOString(),
       featured: item.featured || false,
@@ -255,23 +260,18 @@ export async function getAllArticleSitemap(
   }
 }
 
-// Get articles by category with pagination
-export async function getArticlesByCategory(
-  category: string,
-  page = 1,
-  itemsPerPage = 6,
-  isDraftMode = false
+async function fetchArticlePage(
+  where: Record<string, unknown>,
+  page: number,
+  itemsPerPage: number
 ): Promise<PaginatedArticles> {
-  const skip = (page - 1) * itemsPerPage;
-  
   const query = `
-    query {
+    query ($where: ArtikelPostFilter, $limit: Int, $skip: Int) {
       artikelPostCollection(
-        where: {slug_exists: true, category: "${category}"}, 
+        where: $where,
         order: [date_DESC, sys_id_DESC],
-        limit: ${itemsPerPage},
-        skip: ${skip},
-        preview: ${isDraftMode ? "true" : "false"}
+        limit: $limit,
+        skip: $skip
       ) {
         total
         items {
@@ -280,12 +280,21 @@ export async function getArticlesByCategory(
       }
     }`;
 
-  const response = await fetchGraphQL(query, isDraftMode);
-  const collection = extractArticleCollection(response);
-  
+  const response = await fetchGraphQL(query, false, {
+    where: { slug_exists: true, ...where },
+    limit: itemsPerPage,
+    skip: (page - 1) * itemsPerPage,
+  });
+
+  // Tanpa ini, kegagalan Contentful tampil sebagai "belum ada artikel".
+  if (response.errors || !response.data?.artikelPostCollection) {
+    throw new Error(`Contentful: ${JSON.stringify(response.errors)}`);
+  }
+
+  const collection = response.data.artikelPostCollection;
   const totalItems = collection.total || 0;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-  
+
   return {
     articles: collection.items,
     pagination: {
@@ -299,26 +308,26 @@ export async function getArticlesByCategory(
   };
 }
 
-// Get featured articles by category
-export async function getFeaturedArticlesByCategory(
-  category: string,
-  limit = 3,
-  isDraftMode = false
-): Promise<Article[]> {
-  const query = `
-    query {
-      artikelPostCollection(
-        where: {slug_exists: true, featured: true, category: "${category}"}, 
-        order: date_DESC, 
-        limit: ${limit},
-        preview: ${isDraftMode ? "true" : "false"}
-      ) {
-        items {
-          ${ARTICLE_GRAPHQL_FIELDS}
-        }
-      }
-    }`;
+/** Artikel terbaru dengan pagination. Tanpa `category`, semua kategori ikut. */
+export async function getArticlePage(
+  category: string | undefined,
+  page = 1,
+  itemsPerPage = 6
+): Promise<PaginatedArticles> {
+  return fetchArticlePage(
+    category ? { category_in: getCategorySlugs(category) } : {},
+    page,
+    itemsPerPage
+  );
+}
 
-  const response = await fetchGraphQL(query, isDraftMode);
-  return extractArticleEntries(response);
+export async function searchArticles(
+  keyword: string,
+  limit = 30
+): Promise<PaginatedArticles> {
+  return fetchArticlePage(
+    { OR: [{ title_contains: keyword }, { excerpt_contains: keyword }] },
+    1,
+    limit
+  );
 }

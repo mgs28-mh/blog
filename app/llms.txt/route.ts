@@ -1,4 +1,5 @@
-import { getArticlesPreview } from "@/lib/api";
+import { getArticlesPreview, MAX_ITEMS } from "@/lib/api";
+import { CATEGORIES, getParentCategory } from "@/lib/categories";
 
 export const revalidate = 3600;
 
@@ -8,27 +9,23 @@ export async function GET() {
   let articleSection = "";
 
   try {
-    const articles = await getArticlesPreview(100);
-
-    const komunikasi = articles.filter((a) => a.category === "komunikasi");
-    const teknologi = articles.filter((a) => a.category === "teknologi");
-    const lainnya = articles.filter(
-      (a) => a.category !== "komunikasi" && a.category !== "teknologi"
-    );
+    const articles = await getArticlesPreview(MAX_ITEMS);
 
     const formatList = (items: typeof articles) =>
       items
         .map((a) => `- [${a.title}](${baseUrl}/blog/${a.slug})${a.excerpt ? ` - ${a.excerpt}` : ""}`)
         .join("\n");
 
-    if (komunikasi.length > 0) {
-      articleSection += `\n## Artikel Komunikasi\n${formatList(komunikasi)}\n`;
+    for (const { slug, label } of CATEGORIES) {
+      const items = articles.filter((a) => getParentCategory(a.category)?.slug === slug);
+      if (items.length > 0) {
+        articleSection += `\n## Artikel ${label}\n${formatList(items)}\n`;
+      }
     }
-    if (teknologi.length > 0) {
-      articleSection += `\n## Artikel Teknologi\n${formatList(teknologi)}\n`;
-    }
-    if (lainnya.length > 0) {
-      articleSection += `\n## Artikel Lainnya\n${formatList(lainnya)}\n`;
+
+    const others = articles.filter((a) => !getParentCategory(a.category));
+    if (others.length > 0) {
+      articleSection += `\n## Artikel Lainnya\n${formatList(others)}\n`;
     }
   } catch {
     articleSection = `\n## Artikel\nDaftar lengkap artikel tersedia di ${baseUrl}/sitemap.xml\n`;
@@ -40,10 +37,9 @@ Dapatkan artikel, wawasan, dan tips seputar komunikasi dan teknologi informasi t
 
 ## Key Pages
 - [Beranda](${baseUrl}/) - Halaman utama.
-- [Tentang](${baseUrl}/about) - Informasi tentang Kata Komunika dan penulisnya, Galang Saputra.
+- [Profil](${baseUrl}/about) - Informasi tentang Kata Komunika dan penulisnya, Galang Saputra.
 - [Blog](${baseUrl}/blog) - Indeks artikel.
-- [Komunikasi](${baseUrl}/blog/komunikasi) - Kategori Komunikasi.
-- [Teknologi](${baseUrl}/blog/teknologi) - Kategori Teknologi.
+${CATEGORIES.map(({ slug, label }) => `- [${label}](${baseUrl}/blog/${slug}) - Kategori ${label}.`).join("\n")}
 ${articleSection}
 ## Sitemap
 ${baseUrl}/sitemap.xml

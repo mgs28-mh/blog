@@ -1,4 +1,6 @@
 import { getAllArticleSitemap } from "@/lib/api";
+import { CATEGORIES } from "@/lib/categories";
+import { getModifiedDate } from "@/lib/utils";
 import { MetadataRoute } from "next";
 
 const baseUrl = 'https://katakomunika.web.id';
@@ -6,7 +8,7 @@ const baseUrl = 'https://katakomunika.web.id';
 // Fixed "last verified" date for /about — its content doesn't change when new
 // articles are published, so it shouldn't track a rolling date. Update this
 // manually whenever the About page content is actually edited.
-const ABOUT_LAST_MODIFIED = new Date("2026-08-08");
+const ABOUT_LAST_MODIFIED = new Date("2026-12-27");
 
 async function getRoutes(): Promise<MetadataRoute.Sitemap> {
 
@@ -17,14 +19,17 @@ async function getRoutes(): Promise<MetadataRoute.Sitemap> {
     { path: "/", priority: 1.0, changeFrequency: "monthly" as const },
     { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/blog", priority: 0.9, changeFrequency: "weekly" as const },
-    { path: "/blog/komunikasi", priority: 0.9, changeFrequency: "weekly" as const },
-    { path: "/blog/teknologi", priority: 0.9, changeFrequency: "weekly" as const },
+    ...CATEGORIES.map(({ slug }) => ({
+      path: `/blog/${slug}`,
+      priority: 0.9,
+      changeFrequency: "weekly" as const,
+    })),
   ];
 
   try {
     // Fetch once, reuse both for blog routes and as a proxy lastmod for the
     // listing/home pages (they surface whatever the newest article is).
-    const articles = await getAllArticleSitemap(100);
+    const articles = await getAllArticleSitemap();
     const mostRecentDate = articles[0]?.date ? new Date(articles[0].date) : new Date();
 
     // Add static routes
@@ -39,9 +44,7 @@ async function getRoutes(): Promise<MetadataRoute.Sitemap> {
     const blogRoutes: MetadataRoute.Sitemap = articles
       .filter(article => article.slug)
       .map(article => {
-        const lastModified = article.date
-          ? new Date(article.date)
-          : new Date();
+        const lastModified = getModifiedDate(article) ?? new Date();
 
         return {
           url: `${baseUrl}/blog/${article.slug}`,

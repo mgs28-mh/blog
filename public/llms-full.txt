@@ -5,10 +5,12 @@ Dapatkan artikel, wawasan, dan tips seputar komunikasi dan teknologi informasi t
 ## Halaman Utama
 URL: https://katakomunika.web.id/
 
-## Tentang Kami
+## Profil
 URL: https://katakomunika.web.id/about
 Misi kami adalah memberikan wawasan mendalam mengenai tren teknologi dan cara berkomunikasi secara efektif di era modern.
 
 ## Kategori Blog
-- Komunikasi (https://katakomunika.web.id/blog/komunikasi): Mengupas teori, praktik, dan fenomena komunikasi dari berbagai sudut pandang.
-- Teknologi (https://katakomunika.web.id/blog/teknologi): Mengupas tips dan fenomena teknologi dari berbagai sudut pandang.
+- AI (https://katakomunika.web.id/blog/ai): Berita dan panduan memakai ChatGPT, Gemini, dan Claude, serta dampaknya bagi mahasiswa dan pekerja.
+- Game (https://katakomunika.web.id/blog/games): Kabar rilis, rekomendasi, dan alasan sebuah game tetap ramai dimainkan.
+- Teknologi (https://katakomunika.web.id/blog/teknologi): Ulasan perangkat, tips Android dan Windows, serta teknologi untuk pendidikan dan bisnis.
+- Komunikasi (https://katakomunika.web.id/blog/komunikasi): Komunikasi digital, budaya, pendidikan, dan cara pesan memengaruhi orang.
