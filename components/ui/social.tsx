@@ -1,180 +1,86 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Link2, Check } from "lucide-react";
-import { FaFacebookF, FaLinkedinIn } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { Link2 } from "lucide-react";
+import { FaFacebookF, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 
 interface SocialShareButtonsProps {
   url: string;
   title: string;
-  variant?: "hero" | "inline" | "sidebar";
 }
+
+const itemClass =
+  "inline-flex size-11 items-center justify-center rounded-md border border-edge text-ink hover:border-accent hover:text-accent transition-colors";
+
+const COPY_MESSAGES = {
+  idle: "",
+  copied: "Tautan tersalin",
+  failed: "Gagal menyalin, salin dari bilah alamat",
+};
 
 export default function SocialShareButtons({
   url,
   title,
-  variant = "inline",
 }: SocialShareButtonsProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<keyof typeof COPY_MESSAGES>("idle");
 
-  const shareLinks = {
-    x: `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-  };
+  const encodedUrl = encodeURIComponent(url);
+  const links = [
+    {
+      label: "Bagikan ke X",
+      href: `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodedUrl}`,
+      Icon: FaXTwitter,
+    },
+    {
+      label: "Bagikan ke Facebook",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      Icon: FaFacebookF,
+    },
+    {
+      label: "Bagikan ke LinkedIn",
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      Icon: FaLinkedinIn,
+    },
+  ];
 
-  const copyToClipboard = async () => {
+  const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy: ", err);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
     }
+    setTimeout(() => setCopyState("idle"), 3000);
   };
 
-  const CopyIcon = copied ? Check : Link2;
-  const copyTitle = copied ? "Tersalin!" : "Salin tautan";
-
-  const iconClass = "w-4 h-4";
-
-  const IconWrapper = ({ Icon }: { Icon: React.ElementType }) => (
-    <Icon className={iconClass} />
-  );
-
-  if (variant === "hero") {
-    return (
-      <div className="flex items-center gap-3">
-        <Link
-          href={shareLinks.x}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di Twitter"
-          aria-label="Bagikan di Twitter"
-          className="w-10 h-10 rounded-full bg-gray-800 backdrop-blur-sm text-gray-300 hover:bg-brand hover:text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaXTwitter} />
-        </Link>
-        <Link
-          href={shareLinks.facebook}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di Facebook"
-          aria-label="Bagikan di Facebook"
-          className="w-10 h-10 rounded-full bg-gray-800 backdrop-blur-sm text-gray-300 hover:bg-brand hover:text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaFacebookF} />
-        </Link>
-        <Link
-          href={shareLinks.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di LinkedIn"
-          aria-label="Bagikan di LinkedIn"
-          className="w-10 h-10 rounded-full bg-gray-800 backdrop-blur-sm text-gray-300 hover:bg-brand hover:text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaLinkedinIn} />
-        </Link>
-        <button
-          onClick={copyToClipboard}
-          title={copyTitle}
-          aria-label={copyTitle}
-          className="w-10 h-10 rounded-full bg-gray-800 backdrop-blur-sm text-gray-300 hover:bg-brand hover:text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105 cursor-pointer"
-        >
-          <CopyIcon className={iconClass} />
-        </button>
-      </div>
-    );
-  }
-
-  if (variant === "sidebar") {
-    return (
-      <div className="flex items-center gap-4">
-        <Link
-          href={shareLinks.x}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di Twitter"
-          aria-label="Bagikan di Twitter"
-          className="w-8 h-8 rounded-full bg-black text-white hover:bg-brand flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaXTwitter} />
-        </Link>
-        <Link
-          href={shareLinks.facebook}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di Facebook"
-          aria-label="Bagikan di Facebook"
-          className="w-8 h-8 rounded-full bg-black text-white hover:bg-brand flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaFacebookF} />
-        </Link>
-        <Link
-          href={shareLinks.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Bagikan di LinkedIn"
-          aria-label="Bagikan di LinkedIn"
-          className="w-8 h-8 rounded-full bg-black text-white hover:bg-brand flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-        >
-          <IconWrapper Icon={FaLinkedinIn} />
-        </Link>
-        <button
-          onClick={copyToClipboard}
-          title={copyTitle}
-          aria-label={copyTitle}
-          className="w-8 h-8 rounded-full bg-black text-white hover:bg-brand flex items-center justify-center transition-all duration-200 transform hover:scale-105 cursor-pointer"
-        >
-          <CopyIcon className={iconClass} />
-        </button>
-      </div>
-    );
-  }
-
-  // inline variant
   return (
-    <div className="flex items-center gap-3">
-      <Link
-        href={shareLinks.x}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Bagikan di Twitter"
-        aria-label="Bagikan di Twitter"
-        className="w-8 h-8 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-      >
-        <IconWrapper Icon={FaXTwitter} />
-      </Link>
-      <Link
-        href={shareLinks.facebook}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Bagikan di Facebook"
-        aria-label="Bagikan di Facebook"
-        className="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-      >
-        <IconWrapper Icon={FaFacebookF} />
-      </Link>
-      <Link
-        href={shareLinks.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Bagikan di LinkedIn"
-        aria-label="Bagikan di LinkedIn"
-        className="w-8 h-8 rounded-full bg-blue-700 hover:bg-blue-800 text-white flex items-center justify-center transition-all duration-200 transform hover:scale-105"
-      >
-        <IconWrapper Icon={FaLinkedinIn} />
-      </Link>
+    <div className="flex flex-wrap items-center gap-2">
+      {links.map(({ label, href, Icon }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className={itemClass}
+        >
+          <Icon aria-hidden="true" className="size-4" />
+        </a>
+      ))}
       <button
-        onClick={copyToClipboard}
-        title={copyTitle}
-        aria-label={copyTitle}
-        className="w-8 h-8 rounded-full bg-black text-white hover:bg-brand flex items-center justify-center transition-all duration-200 transform hover:scale-105 cursor-pointer"
+        type="button"
+        onClick={copyLink}
+        aria-label="Salin tautan"
+        className={itemClass}
       >
-        <CopyIcon className={iconClass} />
+        <Link2 aria-hidden="true" className="size-5" />
       </button>
+      <span
+        role="status"
+        className="text-sm text-muted"
+      >
+        {COPY_MESSAGES[copyState]}
+      </span>
     </div>
   );
 }

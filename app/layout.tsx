@@ -1,9 +1,9 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Navbar from "@/components/ui/navbar";
 import Footer from "@/components/ui/footer";
-import { bricolage } from "@/lib/fonts";
-import { generateJsonLd, generateWebsiteSchema } from "@/lib/schema";
+import { bricolage, jakarta } from "@/lib/fonts";
+import { generateWebsiteSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Kata Komunika - Komunikasi dan Teknologi",
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "https://katakomunika.web.id/logo.webp",
-        width: 1200,
-        height: 630,
+        width: 3300,
+        height: 3300,
         alt: "Kata Komunika",
       },
     ],
@@ -44,6 +44,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#11161d",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -52,7 +56,11 @@ export default function RootLayout({
   const jsonLd = generateWebsiteSchema();
 
   return (
-    <html lang="id" data-scroll-behavior="smooth">
+    <html
+      lang="id"
+      data-scroll-behavior="smooth"
+      className={`${bricolage.variable} ${jakarta.variable}`}
+    >
       <head>
         <link
           rel="preconnect"
@@ -60,7 +68,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className={`${bricolage.className} bg-white text-slate-900`}>
+      <body className="font-sans antialiased">
         {/* Schema Markup */}
         <script
           type="application/ld+json"
@@ -71,7 +79,7 @@ export default function RootLayout({
             langsung ke konten utama, tanpa perlu tab satu-satu. */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-canvas"
         >
           Lewati ke konten utama
         </a>

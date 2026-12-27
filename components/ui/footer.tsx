@@ -1,135 +1,69 @@
 import Link from "next/link";
-import { FaFacebook, FaGithub, FaInstagram, FaXTwitter } from "react-icons/fa6";
-import { publicSans } from "@/lib/fonts";
-import GridPatternBg from "@/components/ui/grid-pattern-bg";
+import { PORTFOLIO_URL, SOCIAL_LINKS } from "@/lib/social";
 
-interface SocialLink {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-}
+const linkClass =
+  "inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink active:text-accent";
 
-const socialLinks: SocialLink[] = [
-  {
-    href: "https://x.com/mgs28mh",
-    label: "Twitter",
-    icon: <FaXTwitter size={18} />,
-  },
-  {
-    href: "https://facebook.com/mgs28mh",
-    label: "Facebook",
-    icon: <FaFacebook size={18} />,
-  },
-  {
-    href: "https://instagram.com/mgs28mh",
-    label: "Instagram",
-    icon: <FaInstagram size={18} />,
-  },
-  {
-    href: "https://github.com/mgs28-mh",
-    label: "GitHub",
-    icon: <FaGithub size={18} />,
-  },
+// Kategori tidak diulang di sini karena sudah ada di navbar.
+const links = [
+  { href: "/blog", label: "Indeks" },
+  { href: "/cari", label: "Cari" },
+  { href: "/about", label: "Profil" },
 ];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="relative bg-gray-900 text-white overflow-hidden">
-      {/* Decorative background elements (Bg and Pattern kept unchanged as requested) */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Grid pattern */}
-        <GridPatternBg opacityClassName="opacity-5" />
-
-        {/* Decorative lines */}
-        <div className="absolute top-0 left-1/4 w-px h-full bg-gradient-to-b from-transparent via-slate-700/50 to-transparent" />
-        <div className="absolute top-0 right-1/4 w-px h-full bg-gradient-to-b from-transparent via-slate-700/50 to-transparent" />
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 py-16 md:py-20">
-        {/* Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 pb-12 border-b border-gray-800">
-          {/* Brand Column */}
-          <div className="col-span-12 md:col-span-6 flex flex-col gap-4">
-            <Link href="/" className="focus-ring-dark text-xl md:text-2xl font-bold tracking-tight text-white leading-none">
-              kata<span className="text-brand-on-dark">.</span>komunika
-            </Link>
-            <p className={`${publicSans.className} text-sm text-gray-400 max-w-sm leading-relaxed`}>
-              Jurnal pribadi yang membahas ide, wawasan, opini, dan tren seputar ilmu komunikasi, teknologi informasi, serta perkembangan media digital.
-            </p>
-          </div>
-
-          {/* Column — Kategori */}
-          <div className="col-span-6 md:col-span-3 flex flex-col gap-4">
-            <span className={`${publicSans.className} text-xs font-mono uppercase tracking-wider text-gray-400`}>
-              Kategori
-            </span>
-            <ul className="flex flex-col gap-3">
+    <footer className="grid-lines grid-fade-start border-t border-line bg-raised text-ink">
+      <div className="max-w-6xl mx-auto px-6 pt-12 pb-8 md:pt-16">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <Link
+            href="/"
+            className="font-display text-4xl md:text-5xl font-bold leading-none tracking-tight"
+          >
+            kata<span className="text-accent">.</span>komunika
+          </Link>
+          <nav aria-label="Navigasi footer">
+            <ul className="flex flex-wrap gap-x-6 lg:-mb-2">
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} className={linkClass}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
               <li>
-                <Link href="/blog/komunikasi" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
-                  Komunikasi
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/teknologi" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
-                  Teknologi
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
-                  Blog
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column — Navigasi */}
-          <div className="col-span-6 md:col-span-3 flex flex-col gap-4">
-            <span className={`${publicSans.className} text-xs font-mono uppercase tracking-wider text-gray-400`}>
-              Navigasi
-            </span>
-            <ul className="flex flex-col gap-3">
-              <li>
-                <Link href="/" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
-                  Beranda
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
-                  Tentang Saya
-                </Link>
-              </li>
-              <li>
-                <a href="https://mgalangs.vercel.app" target="_blank" rel="noopener noreferrer" className={`${publicSans.className} focus-ring-dark text-sm text-gray-300 hover:text-brand-on-dark-hover transition-colors`}>
+                <a
+                  href={PORTFOLIO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
                   Portofolio
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
         </div>
 
-        {/* Bottom Section */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8">
-          <p className={`${publicSans.className} text-sm text-gray-400 text-center md:text-left`}>
-            © {currentYear} Kata Komunika.
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 md:mt-12">
+          <p className="text-sm text-muted">
+            © {new Date().getFullYear()} Kata Komunika
           </p>
-
-          {/* Social Links */}
-          <div className="flex items-center gap-4">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-ring-dark p-2 text-gray-400 hover:text-brand-on-dark-hover hover:bg-gray-800/30 transition-all rounded-lg"
-                aria-label={social.label}
-              >
-                {social.icon}
-              </a>
+          <ul className="-mx-3 flex">
+            {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className={`${linkClass} min-w-11 justify-center`}
+                >
+                  <Icon aria-hidden="true" size={18} />
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </footer>

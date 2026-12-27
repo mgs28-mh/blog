@@ -1,16 +1,13 @@
-import { Figtree, Mulish} from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 
-export const bricolage = Figtree({
+export const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
-  preload: true,
-  weight: ["400", "500", "700", "800"],
+  variable: "--font-bricolage",
 });
 
-export const publicSans = Mulish({
+export const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  preload: true,
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-public-sans",
+  variable: "--font-jakarta",
 });
